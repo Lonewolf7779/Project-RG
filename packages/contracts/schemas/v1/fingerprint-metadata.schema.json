@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-shield.example/schemas/v1/fingerprint-metadata.schema.json",
+  "title": "FingerprintMetadata",
+  "description": "Client-computed fingerprint metadata. Perceptual hashes are treated as sensitive data and stored client-encrypted; raw media is never included.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "fingerprint_id",
+    "algorithm",
+    "algorithm_version",
+    "execution_environment",
+    "quality_score",
+    "scope_b_consent_confirmed",
+    "encrypted_digest_payload",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "fingerprint_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "algorithm": {
+      "type": "string",
+      "enum": ["PDQ", "SHA-256"]
+    },
+    "algorithm_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "description": "e.g., ThreatExchange-PDQ-v1"
+    },
+    "execution_environment": {
+      "type": "string",
+      "enum": ["browser_web_worker_wasm", "browser_web_worker_js", "browser_web_crypto"]
+    },
+    "quality_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "PDQ gradient quality score (0-100); 100 for exact SHA-256."
+    },
+    "scope_b_consent_confirmed": {
+      "type": "boolean",
+      "const": true
+    },
+    "encrypted_digest_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "iv_b64", "ciphertext_b64"],
+      "description": "Client-encrypted 256-bit PDQ or SHA-256 digest; never stored in plaintext on server.",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "AES-256-GCM"
+        },
+        "iv_b64": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 32
+        },
+        "ciphertext_b64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

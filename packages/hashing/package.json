@@ -1,0 +1,16 @@
+{
+  "name": "@digital-shield/hashing",
+  "version": "0.1.0-research",
+  "private": true,
+  "description": "Isolated browser-side Meta PDQ perceptual hashing feasibility prototype (synthetic test images only).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./pdq": "./src/pdq.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/pdq.test.mjs",
+    "bench": "node scripts/run-benchmarks.mjs"
+  },
+  "license": "BSD-3-Clause"
+}

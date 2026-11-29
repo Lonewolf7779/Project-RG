@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-shield.example/schemas/v1/error-response.schema.json",
+  "title": "ErrorResponse",
+  "description": "RFC 9457-aligned non-leaking API error response.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "type",
+    "title",
+    "status",
+    "error_code",
+    "request_id"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "type": {
+      "type": "string",
+      "format": "uri",
+      "description": "Stable error type URI."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "status": {
+      "type": "integer",
+      "minimum": 400,
+      "maximum": 599
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Safe human-readable message; must never contain stack traces, SQL, PII, or hashes."
+    },
+    "error_code": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_]{3,64}$"
+    },
+    "request_id": {
+      "type": "string",
+      "format": "uuid"
+    }
+  }
+}

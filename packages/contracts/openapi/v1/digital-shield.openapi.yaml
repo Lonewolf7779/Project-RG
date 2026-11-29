@@ -1,0 +1,167 @@
+openapi: 3.1.0
+info:
+  title: Digital Shield API Contracts
+  version: 1.0.0-draft
+  description: >
+    Versioned interface contracts for Digital Shield (Phase 1).
+    All sensitive case payloads and derived hashes are client-encrypted before transmission.
+    Raw intimate media is never accepted or stored by this API.
+    No public hash-lookup or automated takedown-submission endpoints exist.
+servers:
+  - url: /api/v1
+    description: Versioned v1 API base path (placeholder; no server deployed)
+security:
+  - sessionCookie: []
+paths:
+  /cases:
+    post:
+      summary: Create a client-encrypted case
+      operationId: createCase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../../schemas/v1/case-create.schema.json'
+      responses:
+        '201':
+          description: Case created
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/case-status.schema.json'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '429':
+          $ref: '#/components/responses/Error'
+  /cases/{caseId}/status:
+    get:
+      summary: Get pseudonymous case status
+      operationId: getCaseStatus
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Case status metadata
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/case-status.schema.json'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /cases/{caseId}/fingerprints:
+    post:
+      summary: Store client-encrypted fingerprint metadata (Scope B opt-in required)
+      operationId: createFingerprintMetadata
+      parameters:
+        - name: caseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../../schemas/v1/fingerprint-metadata.schema.json'
+      responses:
+        '201':
+          description: Encrypted fingerprint metadata recorded
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/fingerprint-metadata.schema.json'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /consent:
+    post:
+      summary: Record granular consent grant or withdrawal
+      operationId: recordConsent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../../schemas/v1/consent-record.schema.json'
+      responses:
+        '201':
+          description: Consent decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/consent-record.schema.json'
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+  /deletions:
+    post:
+      summary: Initiate idempotent case, fingerprint, or account deletion
+      operationId: requestDeletion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../../schemas/v1/deletion-request.schema.json'
+      responses:
+        '202':
+          description: Deletion job accepted or already completed (idempotent)
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/deletion-request.schema.json'
+        '401':
+          $ref: '#/components/responses/Error'
+        '403':
+          $ref: '#/components/responses/Error'
+  /deletions/{deletionJobId}:
+    get:
+      summary: Check deletion job completion status
+      operationId: getDeletionStatus
+      parameters:
+        - name: deletionJobId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Current deletion state and residual scope notice
+          content:
+            application/json:
+              schema:
+                $ref: '../../schemas/v1/deletion-request.schema.json'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: ds_session
+  responses:
+    Error:
+      description: Non-leaking structured error response
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../schemas/v1/error-response.schema.json'

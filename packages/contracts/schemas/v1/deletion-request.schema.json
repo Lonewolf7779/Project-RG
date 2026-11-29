@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-shield.example/schemas/v1/deletion-request.schema.json",
+  "title": "DeletionRequestAndStatus",
+  "description": "Idempotent deletion request and layered state-machine status contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "idempotency_key",
+    "target_type",
+    "target_id",
+    "state",
+    "user_visible_status",
+    "requested_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "deletion_job_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "target_type": {
+      "type": "string",
+      "enum": ["case", "fingerprint", "account"],
+      "description": "Individual case/fingerprint deletion never destroys shared server operational KMS keys."
+    },
+    "target_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "REQUESTED",
+        "SESSIONS_REVOKED",
+        "DB_AND_WRAPPERS_PURGED",
+        "OP_KEYS_DESTROYED",
+        "PARTNER_REVOCATION_QUEUED",
+        "COMPLETED",
+        "FAILED_RETRYABLE"
+      ]
+    },
+    "user_visible_status": {
+      "type": "string",
+      "enum": [
+        "deleted_from_active_service",
+        "deletion_pending_verification",
+        "failed_retrying"
+      ]
+    },
+    "residual_scope_notice": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Truthful notice regarding 30-day backup expiry, manual cleanup on other devices, and external submissions."
+    },
+    "requested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  }
+}

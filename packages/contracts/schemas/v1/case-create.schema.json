@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-shield.example/schemas/v1/case-create.schema.json",
+  "title": "CaseCreateRequest",
+  "description": "Versioned request contract for creating a client-encrypted Digital Shield case. Raw intimate media and plaintext PII are strictly excluded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adult_eligibility_confirmed",
+    "encrypted_payload",
+    "wrapped_dek_envelopes",
+    "consent_grant"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Contract schema version for forward-compatible evolution."
+    },
+    "adult_eligibility_confirmed": {
+      "type": "boolean",
+      "const": true,
+      "description": "Mandatory pre-case confirmation that the user is 18+ and imagery does not involve a minor."
+    },
+    "encrypted_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "iv_b64", "ciphertext_b64"],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "const": "AES-256-GCM"
+        },
+        "iv_b64": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 32,
+          "description": "Base64-encoded 96-bit initialization vector."
+        },
+        "ciphertext_b64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 131072,
+          "description": "Client-encrypted case notes, offending URLs, and platform metadata."
+        }
+      }
+    },
+    "wrapped_dek_envelopes": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "description": "At least one primary wrapper (PRF or passphrase) plus mandatory Offline Recovery Secret wrapper.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["wrapper_type", "kdf", "wrapped_key_b64"],
+        "properties": {
+          "wrapper_type": {
+            "type": "string",
+            "enum": ["webauthn_prf", "passphrase", "offline_recovery_secret"]
+          },
+          "kdf": {
+            "type": "string",
+            "enum": ["HKDF-SHA256", "Argon2id", "PBKDF2-SHA256"]
+          },
+          "salt_b64": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 64
+          },
+          "wrapped_key_b64": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "consent_grant": {
+      "$ref": "consent-record.schema.json"
+    }
+  }
+}

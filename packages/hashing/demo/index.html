@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'none';" />
+  <title>Digital Shield — PDQ Feasibility Prototype (Synthetic Only)</title>
+</head>
+<body>
+  <main>
+    <h1>PDQ Browser-Side Feasibility Prototype</h1>
+    <p><strong>Research Use Only:</strong> Select <em>synthetic test images only</em>. No files are uploaded, stored, or transmitted.</p>
+    <p><strong>Eligibility Reminder:</strong> Do not select any imagery depicting minors.</p>
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" />
+    <pre id="output">Waiting for synthetic test image...</pre>
+  </main>
+  <script type="module" src="./demo.mjs"></script>
+</body>
+</html>
